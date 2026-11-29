@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-ink font-sans text-[15px] leading-relaxed text-snow antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-semibold tracking-tight text-snow;
+  }
+  ::selection {
+    background: rgba(108, 99, 255, 0.45);
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-violet ring-offset-2 ring-offset-ink;
+  }
+  input,
+  select,
+  textarea {
+    @apply font-sans;
+  }
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-lg border border-line bg-deep px-3 py-2.5 text-sm text-snow placeholder:text-muted/60 transition-colors focus:border-violet focus:outline-none focus:ring-1 focus:ring-violet disabled:opacity-60;
+  }
+  .field-error {
+    @apply border-rose focus:border-rose focus:ring-rose;
+  }
+  .link {
+    @apply text-violet-soft underline-offset-4 hover:underline;
+  }
+  .scroll-thin::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+  }
+  .scroll-thin::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-line;
+  }
+}
+
+/* Subtle texture for the page background: a faint ledger grid, no gradients. */
+.ledger-grid {
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

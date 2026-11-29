@@ -1,0 +1,10 @@
+# TrustChain backend (Python 3.10 - 3.13)
+Django>=5.1,<5.3
+djangorestframework>=3.15,<4
+djangorestframework-simplejwt>=5.3,<6
+django-cors-headers>=4.4,<5
+python-dotenv>=1.0
+cryptography>=43
+web3>=7.6,<8
+# PostgreSQL driver (only needed when DB_ENGINE=postgresql)
+psycopg[binary]>=3.2

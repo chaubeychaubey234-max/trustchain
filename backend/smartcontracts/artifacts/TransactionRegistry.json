@@ -1,0 +1,554 @@
+{
+  "contractName": "TransactionRegistry",
+  "sourceName": "contracts/TransactionRegistry.sol",
+  "compiler": "solc 0.8.24 (optimizer 200 runs, evm paris)",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "admin",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "AccessControlBadConfirmation",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "neededRole",
+          "type": "bytes32"
+        }
+      ],
+      "name": "AccessControlUnauthorizedAccount",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "txHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "DuplicateTransaction",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "name": "InvalidRecord",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "txHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "enum TransactionRegistry.Status",
+          "name": "current",
+          "type": "uint8"
+        }
+      ],
+      "name": "StatusIsFinal",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "txHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "UnknownTransaction",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "role",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "previousAdminRole",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "newAdminRole",
+          "type": "bytes32"
+        }
+      ],
+      "name": "RoleAdminChanged",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "role",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "sender",
+          "type": "address"
+        }
+      ],
+      "name": "RoleGranted",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "role",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "sender",
+          "type": "address"
+        }
+      ],
+      "name": "RoleRevoked",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "txHash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "sender",
+          "type": "string"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "receiver",
+          "type": "string"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "timestamp",
+          "type": "uint64"
+        },
+        {
+          "indexed": false,
+          "internalType": "enum TransactionRegistry.Status",
+          "name": "status",
+          "type": "uint8"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "registeredBy",
+          "type": "address"
+        }
+      ],
+      "name": "TransactionRegistered",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "txHash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "enum TransactionRegistry.Status",
+          "name": "previousStatus",
+          "type": "uint8"
+        },
+        {
+          "indexed": false,
+          "internalType": "enum TransactionRegistry.Status",
+          "name": "newStatus",
+          "type": "uint8"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "updatedBy",
+          "type": "address"
+        }
+      ],
+      "name": "TransactionStatusUpdated",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "DEFAULT_ADMIN_ROLE",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "REGISTRAR_ROLE",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "txHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "exists",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "role",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getRoleAdmin",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "txHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getTransaction",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "bytes32",
+              "name": "txHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "string",
+              "name": "sender",
+              "type": "string"
+            },
+            {
+              "internalType": "string",
+              "name": "receiver",
+              "type": "string"
+            },
+            {
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint64",
+              "name": "timestamp",
+              "type": "uint64"
+            },
+            {
+              "internalType": "enum TransactionRegistry.Status",
+              "name": "status",
+              "type": "uint8"
+            },
+            {
+              "internalType": "address",
+              "name": "registeredBy",
+              "type": "address"
+            },
+            {
+              "internalType": "uint64",
+              "name": "registeredAt",
+              "type": "uint64"
+            }
+          ],
+          "internalType": "struct TransactionRegistry.Record",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "role",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "grantRole",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "role",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "hasRole",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "index",
+          "type": "uint256"
+        }
+      ],
+      "name": "hashAt",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "txHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "string",
+          "name": "sender",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "receiver",
+          "type": "string"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint64",
+          "name": "timestamp",
+          "type": "uint64"
+        },
+        {
+          "internalType": "enum TransactionRegistry.Status",
+          "name": "status",
+          "type": "uint8"
+        }
+      ],
+      "name": "registerTransaction",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "role",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "callerConfirmation",
+          "type": "address"
+        }
+      ],
+      "name": "renounceRole",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "role",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "revokeRole",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes4",
+          "name": "interfaceId",
+          "type": "bytes4"
+        }
+      ],
+      "name": "supportsInterface",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "totalRecords",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "txHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "enum TransactionRegistry.Status",
+          "name": "newStatus",
+          "type": "uint8"
+        }
+      ],
+      "name": "updateStatus",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x608060405234801561001057600080fd5b50604051620012ab380380620012ab8339810160408190526100319161011a565b61003c60008261006e565b506100677fedcc084d3dcd65a1f7f23c65c46722faca6953d28e43150a467cf43e5c3092388261006e565b505061014a565b6000828152602081815260408083206001600160a01b038516845290915281205460ff16610110576000838152602081815260408083206001600160a01b03861684529091529020805460ff191660011790556100c83390565b6001600160a01b0316826001600160a01b0316847f2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d60405160405180910390a4506001610114565b5060005b92915050565b60006020828403121561012c57600080fd5b81516001600160a01b038116811461014357600080fd5b9392505050565b611151806200015a6000396000f3fe608060405234801561001057600080fd5b50600436106100ea5760003560e01c80634aae13ca1161008c5780639236e596116100665780639236e596146101f0578063a217fddf14610203578063d547741f1461020b578063f68e95531461021e57600080fd5b80634aae13ca146101aa5780638bc44252146101ca57806391d14854146101dd57600080fd5b8063248a9ca3116100c8578063248a9ca31461013e5780632f2ff15d1461016157806336568abe1461017457806338a699a41461018757600080fd5b806301ffc9a7146100ef578063054372ed14610117578063125f89741461012c575b600080fd5b6101026100fd366004610c0f565b610245565b60405190151581526020015b60405180910390f35b61012a610125366004610c54565b61027c565b005b6003545b60405190815260200161010e565b61013061014c366004610c80565b60009081526020819052604090206001015490565b61012a61016f366004610c99565b610417565b61012a610182366004610c99565b610442565b610102610195366004610c80565b60009081526002602052604090205460ff1690565b6101bd6101b8366004610c80565b61047a565b60405161010e9190610d53565b6101306101d8366004610c80565b6106bc565b6101026101eb366004610c99565b6106e3565b61012a6101fe366004610e49565b61070c565b610130600081565b61012a610219366004610c99565b610aa3565b6101307fedcc084d3dcd65a1f7f23c65c46722faca6953d28e43150a467cf43e5c30923881565b60006001600160e01b03198216637965db0b60e01b148061027657506301ffc9a760e01b6001600160e01b03198316145b92915050565b7fedcc084d3dcd65a1f7f23c65c46722faca6953d28e43150a467cf43e5c3092386102a681610ac8565b60008381526002602052604090205460ff166102dd5760405163c44bec3960e01b8152600481018490526024015b60405180910390fd5b6000838152600160205260408120906004820154600160401b900460ff16600281111561030c5761030c610d1b565b1461033b5760048181015460405163d381c2f560e01b81526102d4928792600160401b900460ff169101610ef4565b600083600281111561034f5761034f610d1b565b03610390576040516368826a5f60e01b815260206004820152601060248201526f1cdd185d1d5cc81d5b98da185b99d95960821b60448201526064016102d4565b600481018054600160401b80820460ff16928692909168ff000000000000000019909116908360028111156103c7576103c7610d1b565b0217905550336001600160a01b0316857fd11d05a877d4cc69c2a77ea2f342a0a23752a8dc5d8c00e61550ac960b9347778387604051610408929190610f08565b60405180910390a35050505050565b60008281526020819052604090206001015461043281610ac8565b61043c8383610ad5565b50505050565b6001600160a01b038116331461046b5760405163334bd91960e11b815260040160405180910390fd5b6104758282610b67565b505050565b604080516101008101825260008082526060602083018190529282018390529181018290526080810182905260a0810182905260c0810182905260e081019190915260008281526002602052604090205460ff166104ee5760405163c44bec3960e01b8152600481018390526024016102d4565b600082815260016020818152604092839020835161010081019094528054845291820180549184019161052090610f23565b80601f016020809104026020016040519081016040528092919081815260200182805461054c90610f23565b80156105995780601f1061056e57610100808354040283529160200191610599565b820191906000526020600020905b81548152906001019060200180831161057c57829003601f168201915b505050505081526020016002820180546105b290610f23565b80601f01602080910402602001604051908101604052809291908181526020018280546105de90610f23565b801561062b5780601f106106005761010080835404028352916020019161062b565b820191906000526020600020905b81548152906001019060200180831161060e57829003601f168201915b505050918352505060038201546020820152600482015467ffffffffffffffff81166040830152606090910190600160401b900460ff16600281111561067357610673610d1b565b600281111561068457610684610d1b565b81526004820154600160481b90046001600160a01b0316602082015260059091015467ffffffffffffffff1660409091015292915050565b6000600382815481106106d1576106d1610f5d565b90600052602060002001549050919050565b6000918252602082815260408084206001600160a01b0393909316845291905290205460ff1690565b7fedcc084d3dcd65a1f7f23c65c46722faca6953d28e43150a467cf43e5c30923861073681610ac8565b88610771576040516368826a5f60e01b815260206004820152600a6024820152690cadae0e8f240d0c2e6d60b31b60448201526064016102d4565b86158061077c575084155b156107ba576040516368826a5f60e01b815260206004820152600d60248201526c656d707479206164647265737360981b60448201526064016102d4565b836000036107f9576040516368826a5f60e01b815260206004820152600b60248201526a1e995c9bc8185b5bdd5b9d60aa1b60448201526064016102d4565b60008981526002602052604090205460ff161561082c576040516353d21c6160e11b8152600481018a90526024016102d4565b6000898152600260209081526040808320805460ff191660019081179091556003805491820181559093527fc2575a0e9e593c00f959f8c92f12db2869c3395a3b0502d05e2516446f71f85b9092018b90558151610100810183528b81528251601f8b0183900483028101830190935289835291828201918b908b9081908401838280828437600092019190915250505090825250604080516020601f8a01819004810282018101909252888152918101919089908990819084018382808284376000920191909152505050908252506020810186905267ffffffffffffffff8516604082015260600183600281111561092857610928610d1b565b81523360208083019190915267ffffffffffffffff421660409283015260008c81526001808352929020835181559083015190918201906109699082610fd9565b506040820151600282019061097e9082610fd9565b5060608201516003820155608082015160048201805467ffffffffffffffff90921667ffffffffffffffff1983168117825560a08501519268ffffffffffffffffff191617600160401b8360028111156109da576109da610d1b565b021790555060c08201516004820180547fffffff0000000000000000000000000000000000000000ffffffffffffffffff16600160481b6001600160a01b039093169290920291909117905560e0909101516005909101805467ffffffffffffffff191667ffffffffffffffff90921691909117905560405133908a907fff210b06683850764c96805497e0e0b958d09e4287ad3871d9f14de19235afe790610a90908c908c908c908c908c908c908c906110c2565b60405180910390a3505050505050505050565b600082815260208190526040902060010154610abe81610ac8565b61043c8383610b67565b610ad28133610bd2565b50565b6000610ae183836106e3565b610b5f576000838152602081815260408083206001600160a01b03861684529091529020805460ff19166001179055610b173390565b6001600160a01b0316826001600160a01b0316847f2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d60405160405180910390a4506001610276565b506000610276565b6000610b7383836106e3565b15610b5f576000838152602081815260408083206001600160a01b0386168085529252808320805460ff1916905551339286917ff6391f5c32d9c69d2a47ea670b442974b53935d1edc7fd64eb21e047a839171b9190a4506001610276565b610bdc82826106e3565b610c0b5760405163e2517d3f60e01b81526001600160a01b0382166004820152602481018390526044016102d4565b5050565b600060208284031215610c2157600080fd5b81356001600160e01b031981168114610c3957600080fd5b9392505050565b803560038110610c4f57600080fd5b919050565b60008060408385031215610c6757600080fd5b82359150610c7760208401610c40565b90509250929050565b600060208284031215610c9257600080fd5b5035919050565b60008060408385031215610cac57600080fd5b8235915060208301356001600160a01b0381168114610cca57600080fd5b809150509250929050565b6000815180845260005b81811015610cfb57602081850181015186830182015201610cdf565b506000602082860101526020601f19601f83011685010191505092915050565b634e487b7160e01b600052602160045260246000fd5b60038110610d4f57634e487b7160e01b600052602160045260246000fd5b9052565b602081528151602082015260006020830151610100806040850152610d7c610120850183610cd5565b91506040850151601f19858403016060860152610d998382610cd5565b9250506060850151608085015267ffffffffffffffff60808601511660a085015260a0850151610dcc60c0860182610d31565b5060c08501516001600160a01b03811660e08601525060e085015167ffffffffffffffff8116858301525090949350505050565b60008083601f840112610e1257600080fd5b50813567ffffffffffffffff811115610e2a57600080fd5b602083019150836020828501011115610e4257600080fd5b9250929050565b60008060008060008060008060c0898b031215610e6557600080fd5b88359750602089013567ffffffffffffffff80821115610e8457600080fd5b610e908c838d01610e00565b909950975060408b0135915080821115610ea957600080fd5b610eb58c838d01610e00565b909750955060608b0135945060808b013591508082168214610ed657600080fd5b509150610ee560a08a01610c40565b90509295985092959890939650565b82815260408101610c396020830184610d31565b60408101610f168285610d31565b610c396020830184610d31565b600181811c90821680610f3757607f821691505b602082108103610f5757634e487b7160e01b600052602260045260246000fd5b50919050565b634e487b7160e01b600052603260045260246000fd5b634e487b7160e01b600052604160045260246000fd5b601f821115610475576000816000526020600020601f850160051c81016020861015610fb25750805b601f850160051c820191505b81811015610fd157828155600101610fbe565b505050505050565b815167ffffffffffffffff811115610ff357610ff3610f73565b611007816110018454610f23565b84610f89565b602080601f83116001811461103c57600084156110245750858301515b600019600386901b1c1916600185901b178555610fd1565b600085815260208120601f198616915b8281101561106b5788860151825594840194600190910190840161104c565b50858210156110895787850151600019600388901b60f8161c191681555b5050505050600190811b01905550565b81835281816020850137506000828201602090810191909152601f909101601f19169091010190565b60a0815260006110d660a08301898b611099565b82810360208401526110e981888a611099565b91505084604083015267ffffffffffffffff8416606083015261110f6080830184610d31565b9897505050505050505056fea2646970667358221220ff04f32a8942729b323f5310cf310cd8baf753d183efb899cfd4de7cffd178b364736f6c63430008180033"
+}

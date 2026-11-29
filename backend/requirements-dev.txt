@@ -1,0 +1,9 @@
+# Extra packages for the automated tests: an in-process EVM so the
+# smart-contract integration tests run without Ganache.
+#
+# eth-tester and py-evm are listed directly instead of using the
+# "eth-tester[py-evm]" extra: that extra pulls in safe-pysha3, which has no
+# prebuilt wheels and needs a C compiler on Windows. Keccak hashing is already
+# provided by eth-hash[pycryptodome], which web3 installs.
+eth-tester>=0.12.0b1
+py-evm>=0.12.0b2,<0.13.0b1
